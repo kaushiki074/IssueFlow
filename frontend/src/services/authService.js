@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const AUTH_API = axios.create({
-  baseURL: 'http://localhost:8080/api/auth',
+  baseURL: 'https://issueflow-backend-gv1d.onrender.com/api/auth',
   headers: {
     'Content-Type': 'application/json',
   },

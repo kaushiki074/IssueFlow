@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import './App.css';
 
@@ -23,6 +23,8 @@ function Dashboard() {
 
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState(null);
+
+    const formRef = useRef(null);
 
     const initialForm = {
         title: '',
@@ -64,6 +66,16 @@ function Dashboard() {
     useEffect(() => {
         fetchTickets();
     }, []);
+
+    // Scroll to create form when opened
+    useEffect(() => {
+        if (showForm && formRef.current) {
+            formRef.current.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+            });
+        }
+    }, [showForm]);
 
     // Search and filter
     const filteredTickets = tickets.filter((ticket) => {
@@ -151,8 +163,10 @@ function Dashboard() {
             setShowForm(false);
 
             await fetchTickets();
+
         } catch (error) {
             console.error('Error saving ticket:', error);
+
             alert(
                 'Ticket update may have succeeded, but activity recording or saving failed. Please check the ticket before retrying.'
             );
@@ -225,8 +239,15 @@ function Dashboard() {
     // Open create form
     const openCreateForm = () => {
         setEditingId(null);
-        setFormData(initialForm);
-        setShowForm(!showForm);
+        setFormData({ ...initialForm });
+        setShowForm(true);
+    };
+
+    // Close form
+    const closeForm = () => {
+        setShowForm(false);
+        setEditingId(null);
+        setFormData({ ...initialForm });
     };
 
     return (
@@ -236,7 +257,6 @@ function Dashboard() {
             <aside className="sidebar">
 
                 <div className="sidebar-brand">
-                    {/* <div className="brand-icon">IF</div> */}
                     <h2>IssueFlow</h2>
                 </div>
 
@@ -281,20 +301,22 @@ function Dashboard() {
                 </nav>
 
                 <div className="sidebar-bottom">
+
                     <div className="sidebar-user">
                         <div className="user-info">
                             <strong>{user.username || 'User'}</strong>
-                            {/* <small>Account Profile</small> */}
                         </div>
                     </div>
-                    <br></br>
+
                     <button
                         className="logout-btn"
                         onClick={handleLogout}
                     >
-                     Logout
+                        Logout ↗
                     </button>
+
                 </div>
+
             </aside>
 
             {/* Main Content */}
@@ -307,6 +329,7 @@ function Dashboard() {
                         <span className="workspace-label">
                             MY WORKSPACE
                         </span>
+
                         <h1>Dashboard</h1>
                     </div>
 
@@ -315,13 +338,6 @@ function Dashboard() {
                             <span className="online-dot"></span>
                             Workspace active
                         </span>
-
-                        {/* <button
-                            className="logout-btn"
-                            onClick={handleLogout}
-                        >
-                            Logout ↗
-                        </button> */}
                     </div>
 
                 </header>
@@ -343,6 +359,7 @@ function Dashboard() {
                     </div>
 
                     <button
+                        type="button"
                         className="welcome-create-btn"
                         onClick={openCreateForm}
                     >
@@ -390,9 +407,11 @@ function Dashboard() {
                     {/* Create/Edit Form */}
                     {showForm && (
                         <form
+                            ref={formRef}
                             className="ticket-form"
                             onSubmit={handleCreateTicket}
                         >
+
                             <h2>
                                 {editingId !== null
                                     ? 'Edit Ticket'
@@ -404,6 +423,7 @@ function Dashboard() {
                             </p>
 
                             <label>Ticket Title</label>
+
                             <input
                                 name="title"
                                 placeholder="Enter ticket title"
@@ -413,6 +433,7 @@ function Dashboard() {
                             />
 
                             <label>Description</label>
+
                             <textarea
                                 name="description"
                                 placeholder="Describe the issue..."
@@ -421,6 +442,7 @@ function Dashboard() {
                             />
 
                             <label>Issue Type</label>
+
                             <select
                                 name="issueType"
                                 value={formData.issueType}
@@ -432,6 +454,7 @@ function Dashboard() {
                             </select>
 
                             <label>Priority</label>
+
                             <select
                                 name="priority"
                                 value={formData.priority}
@@ -443,6 +466,7 @@ function Dashboard() {
                             </select>
 
                             <label>Status</label>
+
                             <select
                                 name="status"
                                 value={formData.status}
@@ -454,6 +478,7 @@ function Dashboard() {
                             </select>
 
                             <label>Project Name</label>
+
                             <input
                                 name="project"
                                 placeholder="Enter project name"
@@ -462,6 +487,7 @@ function Dashboard() {
                             />
 
                             <label>Assignee</label>
+
                             <input
                                 name="assignee"
                                 placeholder="Enter assignee name"
@@ -470,6 +496,7 @@ function Dashboard() {
                             />
 
                             <div className="form-actions">
+
                                 <button type="submit">
                                     {editingId !== null
                                         ? 'Update Ticket'
@@ -478,14 +505,11 @@ function Dashboard() {
 
                                 <button
                                     type="button"
-                                    onClick={() => {
-                                        setShowForm(false);
-                                        setEditingId(null);
-                                        setFormData(initialForm);
-                                    }}
+                                    onClick={closeForm}
                                 >
                                     Cancel
                                 </button>
+
                             </div>
 
                         </form>
@@ -496,12 +520,16 @@ function Dashboard() {
 
                         <div>
                             <h2>Recent Tickets</h2>
+
                             <p>
                                 Manage and track your team's issues.
                             </p>
                         </div>
 
-                        <button onClick={openCreateForm}>
+                        <button
+                            type="button"
+                            onClick={openCreateForm}
+                        >
                             + Create Ticket
                         </button>
 
@@ -512,7 +540,7 @@ function Dashboard() {
 
                         <input
                             type="text"
-                            placeholder="⌕  Search by title, description or project..."
+                            placeholder="⌕ Search by title, description or project..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
@@ -551,7 +579,9 @@ function Dashboard() {
 
                         <div className="empty-message">
                             <div className="empty-icon">▦</div>
+
                             <h3>No tickets found</h3>
+
                             <p>
                                 Try changing your search or filters,
                                 or create a new ticket.
