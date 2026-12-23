@@ -1,4 +1,3 @@
-
 package com.issueFlow.backend.config;
 
 import org.springframework.context.annotation.Bean;
@@ -36,7 +35,9 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-            List.of("https://issueflow-mzu1.onrender.com")
+            List.of("https://issueflow-mzu1.onrender.com",
+                    "https://issue-flow-six.vercel.app"
+            )
         );
 
         configuration.setAllowedMethods(
